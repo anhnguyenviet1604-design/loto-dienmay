@@ -147,7 +147,7 @@
           </label>
           <textarea id="inputLuckyNumbers" rows="2" placeholder="Nhập các số trong phạm vi bảng, cách nhau dấu phẩy. Ví dụ: 9, 19, 38, 55" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm"></textarea>
           <p class="text-[11px] text-slate-500 mt-1">
-            * Tăng tỷ lệ ra các số này và đảm bảo <b>không bao giờ ra 2 số Lucky liên tiếp</b>.
+            * Hệ thống tự động tăng tỷ lệ ra các số này trong bể quay.
           </p>
         </div>
 
@@ -193,9 +193,6 @@
     <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
       <img src="hoangnam.png" alt="Nhà tài trợ 4" class="w-full h-full object-contain scale-110" loading="lazy">
     </div>
-    <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
-      <img src="hoangnam.png" alt="Nhà tài trợ 4" class="w-full h-full object-contain scale-110" loading="lazy">
-    </div>
   </aside>
 
   <!-- CỘT LOGO PHẢI (DÀNH CHO PC / TV) -->
@@ -203,8 +200,8 @@
     <div class="w-full py-2 bg-gradient-to-r from-rose-600 to-red-600 rounded-xl text-center shadow-sm shrink-0">
       <span class="text-xs font-black uppercase tracking-wider text-white">TÀI TRỢ</span>
     </div>
-   <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
-      <img src="sunhouse.png" alt="Nhà tài trợ 5" class="w-full h-full object-contain scale-110" loading="lazy">
+    <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
+      <img src="https://placehold.co/240x160/ffffff/ef4444?text=LOGO+5" alt="Nhà tài trợ 5" class="w-full h-full object-contain scale-110" loading="lazy">
     </div>
     <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
       <img src="https://placehold.co/240x160/ffffff/ef4444?text=LOGO+6" alt="Nhà tài trợ 6" class="w-full h-full object-contain scale-110" loading="lazy">
@@ -307,9 +304,15 @@
             </button>
           </div>
 
-          <button id="btnSkipSound" type="button" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition border border-slate-200 cursor-pointer">
-            ⚡ Mở số ngay lập tức (Bỏ qua 15s)
-          </button>
+          <div class="flex flex-col gap-2">
+            <button id="btnSkipSound" type="button" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition border border-slate-200 cursor-pointer">
+              ⚡ Mở số ngay lập tức (Bỏ qua 15s)
+            </button>
+
+            <button id="btnUndoLastNumber" type="button" disabled class="w-full py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold rounded-xl transition border border-amber-200 opacity-50 cursor-not-allowed">
+              ↩️ Xóa số vừa ra (Hoàn lại bể số)
+            </button>
+          </div>
         </div>
 
         <!-- 3 Nút Ăn Mừng -->
@@ -403,6 +406,7 @@
       const SETTINGS_PASSWORD = 'Anh20071997@';
 
       const calledNumbers = new Set();
+      const calledHistory = []; // Lưu thứ tự các số đã gọi để hoàn tác chính xác
       let victoryAudio = null;
       let spinAudio = null;
       let pendingNumber = null;
@@ -413,7 +417,7 @@
 
       // CẤU HÌNH NGƯỜI CHƠI, PHẠM VI BẢNG SỐ & LUCKY NUMBERS
       let totalPlayers = 0;
-      let maxBoardNumber = 90; // Mặc định 90 số; nếu totalPlayers < 90 sẽ tự điều chỉnh bằng totalPlayers
+      let maxBoardNumber = 90;
       let luckyNumbers = [];
       let priorityMultiplier = 3;
 
@@ -429,6 +433,7 @@
 
       const btnSpinRandom = document.getElementById('btnSpinRandom');
       const btnSkipSound = document.getElementById('btnSkipSound');
+      const btnUndoLastNumber = document.getElementById('btnUndoLastNumber');
       const btnReset = document.getElementById('btnReset');
       const bigDisplay = document.getElementById('bigDisplay');
       const statusBadge = document.getElementById('statusBadge');
@@ -466,20 +471,34 @@
       const inputLuckyNumbers = document.getElementById('inputLuckyNumbers');
       const selectPriority = document.getElementById('selectPriority');
 
-      // Tính số lớn nhất của bảng dựa trên số người chơi (tối thiểu 1, tối đa 90)
       function computeMaxBoardNumber(players) {
         if (!players || players <= 0) return 90;
         return Math.min(90, Math.max(1, players));
       }
 
-      // Cập nhật giao diện bảng số & bộ đếm theo số lượng người chơi
+      // Cập nhật trạng thái nút Xóa số vừa ra
+      function updateUndoButtonState() {
+        if (!isCalling && calledHistory.length > 0) {
+          const latest = calledHistory[calledHistory.length - 1];
+          const formatted = latest < 10 ? `0${latest}` : latest;
+          btnUndoLastNumber.disabled = false;
+          btnUndoLastNumber.classList.remove('opacity-50', 'cursor-not-allowed');
+          btnUndoLastNumber.classList.add('cursor-pointer');
+          btnUndoLastNumber.textContent = `↩️ Xóa số ${formatted} (Hoàn lại bể số)`;
+        } else {
+          btnUndoLastNumber.disabled = true;
+          btnUndoLastNumber.classList.add('opacity-50', 'cursor-not-allowed');
+          btnUndoLastNumber.classList.remove('cursor-pointer');
+          btnUndoLastNumber.textContent = '↩️ Xóa số vừa ra (Hoàn lại bể số)';
+        }
+      }
+
       function applyBoardRangeUI() {
         maxBoardNumber = computeMaxBoardNumber(totalPlayers);
         const formattedMax = maxBoardNumber < 10 ? `0${maxBoardNumber}` : maxBoardNumber;
 
         boardTitleText.textContent = `Bảng Dò Số (1 - ${maxBoardNumber})`;
 
-        // Đếm số lượng số hợp lệ đã gọi trong phạm vi hiện tại
         let validCalledCount = 0;
         for (let i = 1; i <= 90; i++) {
           const cell = document.getElementById(`cell-${i}`);
@@ -500,6 +519,8 @@
         } else {
           playerCountBadge.classList.add('hidden');
         }
+
+        updateUndoButtonState();
       }
 
       function updateRangePreviewText() {
@@ -519,7 +540,6 @@
 
       inputTotalPlayers.addEventListener('input', updateRangePreviewText);
 
-      // Tải cài đặt đã lưu
       function loadSavedSettings() {
         try {
           const savedPlayers = localStorage.getItem('loto_total_players');
@@ -780,7 +800,7 @@
       function startCalling15s() {
         if (isCalling) return;
 
-        // Chỉ lấy các số chưa gọi trong phạm vi 1..maxBoardNumber
+        // Lọc các số chưa gọi trong phạm vi 1..maxBoardNumber
         const uncalledNumbers = [];
         for (let i = 1; i <= maxBoardNumber; i++) {
           if (!calledNumbers.has(i)) uncalledNumbers.push(i);
@@ -791,24 +811,14 @@
           return;
         }
 
-        const wasLastNumberLucky = lastCalledNumber !== null && luckyNumbers.includes(lastCalledNumber);
-
-        let pool = [];
+        // Xây dựng bể bốc thăm với tỷ lệ ưu tiên cho luckyNumbers (không chặn ra liên tiếp)
+        const pool = [];
         for (const num of uncalledNumbers) {
           const isLucky = luckyNumbers.includes(num);
-
-          if (wasLastNumberLucky && isLucky) {
-            continue;
-          }
-
           const weight = isLucky ? priorityMultiplier : 1;
           for (let k = 0; k < weight; k++) {
             pool.push(num);
           }
-        }
-
-        if (pool.length === 0) {
-          pool = [...uncalledNumbers];
         }
 
         const randomIndex = Math.floor(Math.random() * pool.length);
@@ -819,6 +829,7 @@
         winningBall.classList.remove('ball-revealed');
         btnSpinRandom.disabled = true;
         btnSpinRandom.classList.add('opacity-50', 'cursor-not-allowed');
+        updateUndoButtonState();
 
         rotationSpeed = 0.28;
         stopAudio(victoryAudio);
@@ -876,11 +887,52 @@
         subText.textContent = `Lồng cầu đã thả viên bi trúng: SỐ ${formatted}`;
 
         calledNumbers.add(num);
+        calledHistory.push(num);
         const cell = document.getElementById(`cell-${num}`);
         if (cell) cell.classList.add('called');
 
         applyBoardRangeUI();
       }
+
+      // Xóa số vừa ra và hoàn trả lại vào bể số
+      btnUndoLastNumber.addEventListener('click', () => {
+        if (isCalling || calledHistory.length === 0) return;
+
+        const targetNum = calledHistory[calledHistory.length - 1];
+        const formattedTarget = targetNum < 10 ? `0${targetNum}` : targetNum;
+
+        if (!confirm(`Xóa số ${formattedTarget} vừa ra và hoàn lại vào bể số để quay tiếp?`)) {
+          return;
+        }
+
+        calledHistory.pop();
+        calledNumbers.delete(targetNum);
+
+        const cell = document.getElementById(`cell-${targetNum}`);
+        if (cell) cell.classList.remove('called');
+
+        // Cập nhật lại quả bóng & trạng thái trên lồng quay về số liền trước (nếu có)
+        if (calledHistory.length > 0) {
+          const prevNum = calledHistory[calledHistory.length - 1];
+          const formattedPrev = prevNum < 10 ? `0${prevNum}` : prevNum;
+          lastCalledNumber = prevNum;
+          bigDisplay.textContent = formattedPrev;
+          ballContainer.classList.remove('hidden');
+          statusBadge.textContent = 'ĐÃ HOÀN LẠI BỂ SỐ';
+          statusBadge.className = 'px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-amber-300 text-red-950 shadow-sm';
+          subText.textContent = `Đã xóa số ${formattedTarget}. Số hợp lệ gần nhất: SỐ ${formattedPrev}`;
+        } else {
+          lastCalledNumber = null;
+          bigDisplay.textContent = '--';
+          ballContainer.classList.add('hidden');
+          winningBall.classList.remove('ball-revealed');
+          statusBadge.textContent = 'Sẵn sàng quay số';
+          statusBadge.className = 'px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-yellow-400 text-red-950 shadow-sm';
+          subText.textContent = `Đã xóa số ${formattedTarget} và hoàn lại bể số!`;
+        }
+
+        applyBoardRangeUI();
+      });
 
       btnSpinRandom.addEventListener('click', startCalling15s);
 
@@ -917,7 +969,6 @@
       winnerOverlay.addEventListener('click', closeWinnerOverlay);
 
       window.addEventListener('keydown', (e) => {
-        // Không kích hoạt phím tắt khi đang mở khung mật khẩu hoặc cài đặt
         if (!passwordModal.classList.contains('hidden') || !settingsModal.classList.contains('hidden')) {
           if (e.code === 'Escape') {
             passwordModal.classList.add('hidden');
@@ -962,6 +1013,7 @@
           stopAudio(victoryAudio);
 
           calledNumbers.clear();
+          calledHistory.length = 0;
           lastCalledNumber = null;
           isCalling = false;
           pendingNumber = null;
