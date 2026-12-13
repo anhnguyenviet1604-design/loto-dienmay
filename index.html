@@ -71,6 +71,63 @@
     </div>
   </div>
 
+  <!-- MODAL CÀI ĐẶT NGƯỜI CHƠI & LUCKY NUMBER -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 shadow-2xl relative select-text">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-orange-100">
+        <h3 class="text-base font-black uppercase tracking-wider text-red-700 flex items-center gap-2">
+          ⚙️ Cài Đặt Ván Chơi
+        </h3>
+        <button id="btnCloseSettings" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Nhập tổng số người chơi -->
+        <div>
+          <label for="inputTotalPlayers" class="block text-xs font-extrabold uppercase text-slate-700 mb-1.5">
+            👥 Tổng số người chơi tham gia:
+          </label>
+          <input id="inputTotalPlayers" type="number" min="1" max="5000" placeholder="Ví dụ: 120" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm">
+        </div>
+
+        <!-- Nhập dãy Lucky Numbers -->
+        <div>
+          <label for="inputLuckyNumbers" class="block text-xs font-extrabold uppercase text-slate-700 mb-1.5">
+            🍀 Dãy số ưu tiên (Lucky Numbers):
+          </label>
+          <textarea id="inputLuckyNumbers" rows="2" placeholder="Nhập các số từ 1 đến 90, cách nhau dấu phẩy. Ví dụ: 9, 19, 68, 79, 88, 90" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">
+            * Hệ thống tự động tăng tỷ lệ ra các số này và đảm bảo <b>không bao giờ ra 2 số Lucky liên tiếp</b>.
+          </p>
+        </div>
+
+        <!-- Mức độ ưu tiên -->
+        <div>
+          <label for="selectPriority" class="block text-xs font-extrabold uppercase text-slate-700 mb-1.5">
+            ⚡ Tỷ lệ ưu tiên dãy Lucky:
+          </label>
+          <select id="selectPriority" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm bg-white">
+            <option value="1">Bình thường (x1 - Ngẫu nhiên đều)</option>
+            <option value="2">Ưu tiên nhẹ (x2 lần)</option>
+            <option value="3" selected>Ưu tiên vừa (x3 lần)</option>
+            <option value="5">Ưu tiên cao (x5 lần)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-2 pt-3 border-t border-orange-100">
+        <button id="btnClearLucky" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer">
+          Xóa dãy số
+        </button>
+        <button id="btnSaveSettings" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white text-xs font-black uppercase tracking-wider shadow cursor-pointer">
+          💾 Lưu Cài Đặt
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- CỘT LOGO TRÁI (DÀNH CHO PC / TV) -->
   <aside class="hidden xl:flex fixed left-4 top-20 bottom-4 w-52 flex-col items-center justify-start gap-4 p-3 bg-white/95 border border-amber-200 rounded-3xl z-30 shadow-lg overflow-y-auto">
     <div class="w-full py-2 bg-gradient-to-r from-amber-500 to-orange-500 rounded-xl text-center shadow-sm shrink-0">
@@ -119,9 +176,15 @@
           <span class="text-xl">🎪</span>
           <span class="text-xs uppercase font-black tracking-wider text-red-600">Sân Khấu Lô Tô Trực Tiếp</span>
         </div>
-        <button id="btnReset" type="button" class="px-4 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold rounded-xl border border-rose-300 transition shadow-sm cursor-pointer">
-          🔄 Ván Mới
-        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="btnOpenSettings" type="button" class="px-3.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-xl border border-amber-300 transition shadow-sm cursor-pointer">
+            ⚙️ Cài Đặt
+          </button>
+          <button id="btnReset" type="button" class="px-4 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold rounded-xl border border-rose-300 transition shadow-sm cursor-pointer">
+            🔄 Ván Mới
+          </button>
+        </div>
       </div>
 
       <div class="w-full py-2.5 px-4 rounded-2xl bg-yellow-400 border-2 border-blue-600 text-center shadow-md flex items-center justify-between gap-3">
@@ -171,13 +234,18 @@
       <!-- Bảng Điều Khiển Của MC -->
       <div class="lg:col-span-4 bg-white border border-amber-200 rounded-3xl p-5 flex flex-col justify-between shadow-lg">
         <div>
-          <div class="flex items-center justify-between mb-3 pb-2 border-b border-orange-100">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-orange-100 gap-1.5 flex-wrap">
             <span class="text-xs font-black uppercase text-slate-500 tracking-wider">
-              Bảng Điều Phối Lô Tô
+              Điều Phối Lô Tô
             </span>
-            <span id="callCount" class="text-xs font-black text-red-600 bg-red-50 px-2.5 py-1 rounded-lg border border-red-200">
-              Đã gọi: 0 / 90
-            </span>
+            <div class="flex items-center gap-1.5">
+              <span id="playerCountBadge" class="hidden text-xs font-black text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+                👥 0 người
+              </span>
+              <span id="callCount" class="text-xs font-black text-red-600 bg-red-50 px-2.5 py-1 rounded-lg border border-red-200">
+                Đã gọi: 0 / 90
+              </span>
+            </div>
           </div>
 
           <div class="my-2">
@@ -290,6 +358,11 @@
       let spinTimer = null;
       let countdownSec = 15;
 
+      // CẤU HÌNH NGƯỜI CHƠI & LUCKY NUMBERS
+      let totalPlayers = 0;
+      let luckyNumbers = [];
+      let priorityMultiplier = 3;
+
       const defaultSpinTrack = 'nhacquayso1.mp3';
       const spinPlaylist = [
         'nhacquayso1.mp3',
@@ -309,6 +382,7 @@
       const countdownSecEl = document.getElementById('countdownSec');
       const subText = document.getElementById('subText');
       const callCount = document.getElementById('callCount');
+      const playerCountBadge = document.getElementById('playerCountBadge');
       const ballContainer = document.getElementById('ballContainer');
       const winningBall = document.getElementById('winningBall');
       const winnerOverlay = document.getElementById('winnerOverlay');
@@ -317,6 +391,91 @@
       const btnVictory1 = document.getElementById('btnVictory1');
       const btnVictory2 = document.getElementById('btnVictory2');
       const btnVictory3 = document.getElementById('btnVictory3');
+
+      // Elements của Modal Cài Đặt
+      const settingsModal = document.getElementById('settingsModal');
+      const btnOpenSettings = document.getElementById('btnOpenSettings');
+      const btnCloseSettings = document.getElementById('btnCloseSettings');
+      const btnSaveSettings = document.getElementById('btnSaveSettings');
+      const btnClearLucky = document.getElementById('btnClearLucky');
+      const inputTotalPlayers = document.getElementById('inputTotalPlayers');
+      const inputLuckyNumbers = document.getElementById('inputLuckyNumbers');
+      const selectPriority = document.getElementById('selectPriority');
+
+      // Tải cài đặt đã lưu từ localStorage (nếu có)
+      function loadSavedSettings() {
+        try {
+          const savedPlayers = localStorage.getItem('loto_total_players');
+          const savedLucky = localStorage.getItem('loto_lucky_numbers');
+          const savedPriority = localStorage.getItem('loto_priority_multiplier');
+
+          if (savedPlayers && parseInt(savedPlayers, 10) > 0) {
+            totalPlayers = parseInt(savedPlayers, 10);
+            inputTotalPlayers.value = totalPlayers;
+          }
+          if (savedLucky) {
+            luckyNumbers = JSON.parse(savedLucky);
+            inputLuckyNumbers.value = luckyNumbers.join(', ');
+          }
+          if (savedPriority) {
+            priorityMultiplier = parseInt(savedPriority, 10) || 3;
+            selectPriority.value = String(priorityMultiplier);
+          }
+          updatePlayerBadge();
+        } catch (e) {}
+      }
+
+      function updatePlayerBadge() {
+        if (totalPlayers > 0) {
+          playerCountBadge.textContent = `👥 ${totalPlayers} người`;
+          playerCountBadge.classList.remove('hidden');
+        } else {
+          playerCountBadge.classList.add('hidden');
+        }
+      }
+
+      btnOpenSettings.addEventListener('click', () => {
+        inputTotalPlayers.value = totalPlayers > 0 ? totalPlayers : '';
+        inputLuckyNumbers.value = luckyNumbers.join(', ');
+        selectPriority.value = String(priorityMultiplier);
+        settingsModal.classList.remove('hidden');
+      });
+
+      btnCloseSettings.addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+
+      btnClearLucky.addEventListener('click', () => {
+        inputLuckyNumbers.value = '';
+      });
+
+      btnSaveSettings.addEventListener('click', () => {
+        const parsedPlayers = parseInt(inputTotalPlayers.value, 10);
+        totalPlayers = (!isNaN(parsedPlayers) && parsedPlayers > 0) ? parsedPlayers : 0;
+
+        // Tách chuỗi số theo dấu phẩy, khoảng trắng hoặc chấm phẩy, lọc hợp lệ 1..90
+        const rawTokens = inputLuckyNumbers.value.split(/[\s,;.-]+/);
+        const uniqueValid = new Set();
+        for (const token of rawTokens) {
+          const n = parseInt(token, 10);
+          if (!isNaN(n) && n >= 1 && n <= 90) {
+            uniqueValid.add(n);
+          }
+        }
+        luckyNumbers = Array.from(uniqueValid);
+        priorityMultiplier = parseInt(selectPriority.value, 10) || 3;
+
+        try {
+          localStorage.setItem('loto_total_players', String(totalPlayers));
+          localStorage.setItem('loto_lucky_numbers', JSON.stringify(luckyNumbers));
+          localStorage.setItem('loto_priority_multiplier', String(priorityMultiplier));
+        } catch (e) {}
+
+        updatePlayerBadge();
+        settingsModal.classList.add('hidden');
+      });
+
+      loadSavedSettings();
 
       // LỒNG QUAY CANVAS
       const canvas = document.getElementById('cageCanvas');
@@ -429,7 +588,6 @@
         } catch (err) {}
       }
 
-      // Phát ngẫu nhiên 1 trong 4 bài; nếu không có bài 2, 3, 4 thì tự lùi về nhacquayso1.mp3
       function playRandomSpinMusic() {
         stopAudio(spinAudio);
         try {
@@ -453,13 +611,11 @@
             fallbackAudio.play().catch(e => console.warn('Không phát được nhạc quay số 1:', e));
           };
 
-          // Lắng nghe lỗi không tìm thấy file hoặc lỗi giải mã (404 / NotSupportedError)
           audio.addEventListener('error', fallbackToTrack1, { once: true });
 
           const playPromise = audio.play();
           if (playPromise !== undefined) {
             playPromise.catch((err) => {
-              // Nếu lỗi không phải do người dùng chưa tương tác mà do thiếu file -> chạy bài 1
               if (selectedTrack !== defaultSpinTrack) {
                 fallbackToTrack1();
               } else {
@@ -475,18 +631,43 @@
       function startCalling15s() {
         if (isCalling) return;
 
-        const available = [];
+        // Lọc các số chưa gọi
+        const uncalledNumbers = [];
         for (let i = 1; i <= 90; i++) {
-          if (!calledNumbers.has(i)) available.push(i);
+          if (!calledNumbers.has(i)) uncalledNumbers.push(i);
         }
 
-        if (available.length === 0) {
+        if (uncalledNumbers.length === 0) {
           alert('Toàn bộ 90 số đã được gọi hết! Hãy bấm Ván Mới để bắt đầu lại.');
           return;
         }
 
-        const randomIndex = Math.floor(Math.random() * available.length);
-        pendingNumber = available[randomIndex];
+        // Kiểm tra lượt vừa rồi có phải số Lucky không
+        const wasLastNumberLucky = lastCalledNumber !== null && luckyNumbers.includes(lastCalledNumber);
+
+        // Xây dựng giỏ bốc thăm theo luật ưu tiên & chống ra 2 số Lucky liên tiếp
+        let pool = [];
+        for (const num of uncalledNumbers) {
+          const isLucky = luckyNumbers.includes(num);
+
+          // Nếu lượt trước vừa ra Lucky thì lượt này loại bỏ hoàn toàn nhóm Lucky
+          if (wasLastNumberLucky && isLucky) {
+            continue;
+          }
+
+          const weight = isLucky ? priorityMultiplier : 1;
+          for (let k = 0; k < weight; k++) {
+            pool.push(num);
+          }
+        }
+
+        // Dự phòng an toàn nếu cuối ván chỉ còn toàn số Lucky
+        if (pool.length === 0) {
+          pool = [...uncalledNumbers];
+        }
+
+        const randomIndex = Math.floor(Math.random() * pool.length);
+        pendingNumber = pool[randomIndex];
         isCalling = true;
 
         ballContainer.classList.add('hidden');
@@ -591,6 +772,11 @@
       winnerOverlay.addEventListener('click', closeWinnerOverlay);
 
       window.addEventListener('keydown', (e) => {
+        // Không kích hoạt phím tắt khi đang gõ chữ trong ô Cài đặt
+        if (!settingsModal.classList.contains('hidden')) {
+          if (e.code === 'Escape') settingsModal.classList.add('hidden');
+          return;
+        }
         if (!winnerOverlay.classList.contains('hidden')) {
           e.preventDefault();
           closeWinnerOverlay();
