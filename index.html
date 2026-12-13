@@ -145,10 +145,10 @@
           <label for="inputLuckyNumbers" class="block text-xs font-extrabold uppercase text-slate-700 mb-1.5">
             🍀 Dãy số ưu tiên (Lucky Numbers):
           </label>
-          <textarea id="inputLuckyNumbers" rows="2" placeholder="Nhập các số trong phạm vi bảng, cách nhau dấu phẩy. Ví dụ: 9, 19, 38, 55" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm"></textarea>
-          <p class="text-[11px] text-slate-500 mt-1">
-            * Hệ thống tự động tăng tỷ lệ ra các số này trong bể quay.
-          </p>
+          <textarea id="inputLuckyNumbers" rows="2" placeholder="Nhập các số cách nhau dấu phẩy hoặc dấu cách. Ví dụ: 9, 19, 38, 55" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm"></textarea>
+          <div id="luckyPreviewChips" class="mt-1.5 flex flex-wrap gap-1 min-h-[22px] text-[11px] text-slate-500">
+            Chưa nhập số ưu tiên nào.
+          </div>
         </div>
 
         <!-- Mức độ ưu tiên -->
@@ -158,9 +158,10 @@
           </label>
           <select id="selectPriority" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm bg-white">
             <option value="1">Bình thường (x1 - Ngẫu nhiên đều)</option>
-            <option value="2">Ưu tiên nhẹ (x2 lần)</option>
-            <option value="3" selected>Ưu tiên vừa (x3 lần)</option>
-            <option value="5">Ưu tiên cao (x5 lần)</option>
+            <option value="5">Ưu tiên vừa (x5 lần)</option>
+            <option value="15" selected>Ưu tiên cao (x15 lần - Ra rất nhiều)</option>
+            <option value="50">Siêu ưu tiên (x50 lần - Gần như chắc chắn)</option>
+            <option value="9999">100% Tuyệt đối (Ra hết dãy Lucky trước)</option>
           </select>
         </div>
       </div>
@@ -406,7 +407,7 @@
       const SETTINGS_PASSWORD = 'Anh20071997@';
 
       const calledNumbers = new Set();
-      const calledHistory = []; // Lưu thứ tự các số đã gọi để hoàn tác chính xác
+      const calledHistory = [];
       let victoryAudio = null;
       let spinAudio = null;
       let pendingNumber = null;
@@ -419,7 +420,7 @@
       let totalPlayers = 0;
       let maxBoardNumber = 90;
       let luckyNumbers = [];
-      let priorityMultiplier = 3;
+      let priorityMultiplier = 15;
 
       const defaultSpinTrack = 'nhacquayso1.mp3';
       const spinPlaylist = [
@@ -469,6 +470,7 @@
       const inputTotalPlayers = document.getElementById('inputTotalPlayers');
       const boardRangePreview = document.getElementById('boardRangePreview');
       const inputLuckyNumbers = document.getElementById('inputLuckyNumbers');
+      const luckyPreviewChips = document.getElementById('luckyPreviewChips');
       const selectPriority = document.getElementById('selectPriority');
 
       function computeMaxBoardNumber(players) {
@@ -476,7 +478,53 @@
         return Math.min(90, Math.max(1, players));
       }
 
-      // Cập nhật trạng thái nút Xóa số vừa ra
+      // Hàm tách chuỗi số từ ô nhập Lucky Numbers
+      function parseLuckyInput(rawText, currentMax) {
+        const matches = String(rawText).match(/\d+/g);
+        if (!matches) return [];
+        const uniqueValid = new Set();
+        for (const token of matches) {
+          const n = parseInt(token, 10);
+          if (!isNaN(n) && n >= 1 && n <= currentMax) {
+            uniqueValid.add(n);
+          }
+        }
+        return Array.from(uniqueValid).sort((a, b) => a - b);
+      }
+
+      // Hiển thị trực tiếp các số Lucky hợp lệ & tỷ lệ % ra số ngay trong Modal Cài Đặt
+      function renderLuckyPreview() {
+        const valPlayers = parseInt(inputTotalPlayers.value, 10);
+        const currentMax = computeMaxBoardNumber(valPlayers);
+        const parsedList = parseLuckyInput(inputLuckyNumbers.value, currentMax);
+        const mult = parseInt(selectPriority.value, 10) || 15;
+
+        if (parsedList.length === 0) {
+          luckyPreviewChips.innerHTML = '<span class="text-slate-400">Chưa có số ưu tiên hợp lệ (nhập số từ 1 đến ' + currentMax + ').</span>';
+          return;
+        }
+
+        let probText = '';
+        if (mult >= 9999) {
+          probText = '100% ra hết nhóm này trước';
+        } else {
+          const normalCount = Math.max(0, currentMax - parsedList.length);
+          const luckyTickets = parsedList.length * mult;
+          const totalTickets = luckyTickets + normalCount;
+          const pct = totalTickets > 0 ? Math.round((luckyTickets / totalTickets) * 100) : 100;
+          probText = `Tỷ lệ bốc trúng nhóm này: ~${pct}%`;
+        }
+
+        const badgesHtml = parsedList
+          .map(n => `<span class="px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-red-800 font-black">${n < 10 ? '0' + n : n}</span>`)
+          .join('');
+
+        luckyPreviewChips.innerHTML = `
+          <div class="w-full flex flex-wrap items-center gap-1">${badgesHtml}</div>
+          <div class="w-full text-[11px] font-bold text-emerald-700 mt-0.5">✓ Đã nhận ${parsedList.length} số (${probText})</div>
+        `;
+      }
+
       function updateUndoButtonState() {
         if (!isCalling && calledHistory.length > 0) {
           const latest = calledHistory[calledHistory.length - 1];
@@ -536,9 +584,12 @@
         } else {
           boardRangePreview.textContent = '→ Bảng số hoạt động mặc định: Từ 01 đến 90';
         }
+        renderLuckyPreview();
       }
 
       inputTotalPlayers.addEventListener('input', updateRangePreviewText);
+      inputLuckyNumbers.addEventListener('input', renderLuckyPreview);
+      selectPriority.addEventListener('change', renderLuckyPreview);
 
       function loadSavedSettings() {
         try {
@@ -551,18 +602,20 @@
             inputTotalPlayers.value = totalPlayers;
           }
           if (savedLucky) {
-            luckyNumbers = JSON.parse(savedLucky);
-            inputLuckyNumbers.value = luckyNumbers.join(', ');
+            const parsed = JSON.parse(savedLucky);
+            if (Array.isArray(parsed)) {
+              luckyNumbers = parsed.map(n => Number(n)).filter(n => !isNaN(n) && n >= 1 && n <= 90);
+              inputLuckyNumbers.value = luckyNumbers.join(', ');
+            }
           }
           if (savedPriority) {
-            priorityMultiplier = parseInt(savedPriority, 10) || 3;
+            priorityMultiplier = parseInt(savedPriority, 10) || 15;
             selectPriority.value = String(priorityMultiplier);
           }
         } catch (e) {}
         applyBoardRangeUI();
       }
 
-      // Luồng mở khóa bằng mật khẩu
       function openPasswordPrompt() {
         inputAdminPassword.value = '';
         inputAdminPassword.type = 'password';
@@ -614,7 +667,7 @@
       btnClearLucky.addEventListener('click', () => {
         inputTotalPlayers.value = '';
         inputLuckyNumbers.value = '';
-        selectPriority.value = '3';
+        selectPriority.value = '15';
         updateRangePreviewText();
       });
 
@@ -623,16 +676,8 @@
         totalPlayers = (!isNaN(parsedPlayers) && parsedPlayers > 0) ? parsedPlayers : 0;
         const currentMax = computeMaxBoardNumber(totalPlayers);
 
-        const rawTokens = inputLuckyNumbers.value.split(/[\s,;.-]+/);
-        const uniqueValid = new Set();
-        for (const token of rawTokens) {
-          const n = parseInt(token, 10);
-          if (!isNaN(n) && n >= 1 && n <= currentMax) {
-            uniqueValid.add(n);
-          }
-        }
-        luckyNumbers = Array.from(uniqueValid);
-        priorityMultiplier = parseInt(selectPriority.value, 10) || 3;
+        luckyNumbers = parseLuckyInput(inputLuckyNumbers.value, currentMax);
+        priorityMultiplier = parseInt(selectPriority.value, 10) || 15;
 
         try {
           localStorage.setItem('loto_total_players', String(totalPlayers));
@@ -811,13 +856,22 @@
           return;
         }
 
-        // Xây dựng bể bốc thăm với tỷ lệ ưu tiên cho luckyNumbers (không chặn ra liên tiếp)
-        const pool = [];
-        for (const num of uncalledNumbers) {
-          const isLucky = luckyNumbers.includes(num);
-          const weight = isLucky ? priorityMultiplier : 1;
-          for (let k = 0; k < weight; k++) {
-            pool.push(num);
+        // Kiểm tra các số Lucky chưa gọi trong phạm vi hiện tại
+        const luckySet = new Set(luckyNumbers.map(n => Number(n)));
+        const uncalledLucky = uncalledNumbers.filter(num => luckySet.has(num));
+
+        let pool = [];
+        if (priorityMultiplier >= 9999 && uncalledLucky.length > 0) {
+          // Chế độ 100% Tuyệt đối: Chỉ bốc trong dãy Lucky cho đến khi hết dãy này
+          pool = [...uncalledLucky];
+        } else {
+          // Bốc theo trọng số ưu tiên
+          const mult = Math.max(1, Number(priorityMultiplier) || 1);
+          for (const num of uncalledNumbers) {
+            const weight = luckySet.has(num) ? mult : 1;
+            for (let k = 0; k < weight; k++) {
+              pool.push(num);
+            }
           }
         }
 
@@ -894,7 +948,6 @@
         applyBoardRangeUI();
       }
 
-      // Xóa số vừa ra và hoàn trả lại vào bể số
       btnUndoLastNumber.addEventListener('click', () => {
         if (isCalling || calledHistory.length === 0) return;
 
@@ -911,7 +964,6 @@
         const cell = document.getElementById(`cell-${targetNum}`);
         if (cell) cell.classList.remove('called');
 
-        // Cập nhật lại quả bóng & trạng thái trên lồng quay về số liền trước (nếu có)
         if (calledHistory.length > 0) {
           const prevNum = calledHistory[calledHistory.length - 1];
           const formattedPrev = prevNum < 10 ? `0${prevNum}` : prevNum;
