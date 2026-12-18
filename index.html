@@ -116,9 +116,9 @@
     </div>
   </div>
 
-  <!-- MODAL CÀI ĐẶT NGƯỜI CHƠI & LUCKY NUMBER -->
+  <!-- MODAL CÀI ĐẶT NGƯỜI CHƠI & 2 DÃY QUÀ -->
   <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 shadow-2xl relative select-text my-auto">
+    <div class="bg-white border-2 border-amber-400 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative select-text my-auto">
       <div class="flex items-center justify-between pb-3 mb-4 border-b border-orange-100">
         <h3 class="text-base font-black uppercase tracking-wider text-red-700 flex items-center gap-2">
           ⚙️ Cài Đặt Ván Chơi
@@ -128,52 +128,64 @@
         </button>
       </div>
 
-      <div class="space-y-3.5">
+      <div class="space-y-4">
         <!-- Nhập tổng số người chơi -->
-        <div>
-          <label for="inputTotalPlayers" class="block text-xs font-extrabold uppercase text-slate-700 mb-1">
-            👥 Tổng số người chơi tham gia:
-          </label>
-          <input id="inputTotalPlayers" type="number" min="1" max="5000" placeholder="Ví dụ: 60 (hoặc 90, 120...)" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm">
-          <p id="boardRangePreview" class="text-[11px] font-bold text-blue-700 mt-1">
-            → Bảng số hoạt động: Từ 01 đến 90
-          </p>
-        </div>
-
-        <!-- Nhập dãy Lucky Numbers -->
-        <div>
-          <label for="inputLuckyNumbers" class="block text-xs font-extrabold uppercase text-slate-700 mb-1">
-            🍀 Dãy số ưu tiên (Lucky Numbers):
-          </label>
-          <textarea id="inputLuckyNumbers" rows="2" placeholder="Nhập các số cách nhau dấu phẩy hoặc dấu cách. Ví dụ: 9, 19, 38, 55" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm"></textarea>
-          <div id="luckyPreviewChips" class="mt-1 flex flex-wrap gap-1 min-h-[20px] text-[11px] text-slate-500">
-            Chưa nhập số ưu tiên nào.
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputTotalPlayers" class="block text-xs font-extrabold uppercase text-slate-700 mb-1">
+              👥 Tổng số người chơi:
+            </label>
+            <input id="inputTotalPlayers" type="number" min="1" max="5000" placeholder="Ví dụ: 60 (hoặc 90)" class="w-full px-3 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm">
+            <p id="boardRangePreview" class="text-[11px] font-bold text-blue-700 mt-1">
+              → Bảng số: 01 đến 90
+            </p>
+          </div>
+          <div>
+            <label for="selectDrawOrder" class="block text-xs font-extrabold uppercase text-slate-700 mb-1">
+              🔀 Thứ tự trao quà:
+            </label>
+            <select id="selectDrawOrder" class="w-full px-3 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm bg-white">
+              <option value="regular_first" selected>Quà Thường trước → Đặc Biệt</option>
+              <option value="special_first">Quà Đặc Biệt trước → Thường</option>
+            </select>
+            <p id="progressPreview" class="text-[11px] font-bold text-emerald-700 mt-1">
+              Đã quay: 0 thường / 0 đặc biệt
+            </p>
           </div>
         </div>
 
-        <!-- Số lượt quay đầu tiên bỏ qua Lucky Numbers -->
-        <div>
-          <label for="inputSkipFirstTurns" class="block text-xs font-extrabold uppercase text-slate-700 mb-1">
-            🛡️ Số lượt đầu bỏ qua Lucky (Chống lộ giải lớn sớm):
-          </label>
-          <input id="inputSkipFirstTurns" type="number" min="0" max="89" placeholder="Ví dụ: 5 (Nhập 0 để ưu tiên ngay từ lượt 1)" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm">
-          <p id="skipTurnsPreview" class="text-[11px] font-bold text-amber-700 mt-1">
-            → Ưu tiên Lucky ngay từ lượt quay đầu tiên.
-          </p>
+        <!-- DÃY 1: QUÀ THƯỜNG -->
+        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputRegularLucky" class="text-xs font-black uppercase text-blue-800">
+              🎁 Dãy số nhận Quà Thường
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-bold text-blue-900">Số quà:</span>
+              <input id="inputRegularCount" type="number" min="0" max="90" value="5" class="w-16 px-2 py-1 rounded-lg border border-blue-300 font-black text-center text-blue-900 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+          </div>
+          <textarea id="inputRegularLucky" rows="2" placeholder="Nhập các số được nhận quà thường. Ví dụ: 1, 5, 12, 24, 36" class="w-full px-3 py-2 rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-slate-800 text-sm bg-white"></textarea>
+          <div id="regularPreviewChips" class="flex flex-wrap gap-1 min-h-[18px] text-[11px] text-slate-500">
+            Chưa nhập số quà thường nào.
+          </div>
         </div>
 
-        <!-- Mức độ ưu tiên -->
-        <div>
-          <label for="selectPriority" class="block text-xs font-extrabold uppercase text-slate-700 mb-1">
-            ⚡ Tỷ lệ ưu tiên dãy Lucky (Sau các lượt đầu):
-          </label>
-          <select id="selectPriority" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-800 text-sm bg-white">
-            <option value="1">Bình thường (x1 - Ngẫu nhiên đều)</option>
-            <option value="5">Ưu tiên vừa (x5 lần)</option>
-            <option value="15" selected>Ưu tiên cao (x15 lần - Ra rất nhiều)</option>
-            <option value="50">Siêu ưu tiên (x50 lần - Gần như chắc chắn)</option>
-            <option value="9999">100% Tuyệt đối (Ra hết dãy Lucky trước)</option>
-          </select>
+        <!-- DÃY 2: QUÀ ĐẶC BIỆT -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputSpecialLucky" class="text-xs font-black uppercase text-red-700">
+              🌟 Dãy số nhận Quà Đặc Biệt
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-bold text-red-900">Số quà:</span>
+              <input id="inputSpecialCount" type="number" min="0" max="90" value="15" class="w-16 px-2 py-1 rounded-lg border border-amber-400 font-black text-center text-red-900 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+            </div>
+          </div>
+          <textarea id="inputSpecialLucky" rows="2" placeholder="Nhập các số được nhận quà đặc biệt. Ví dụ: 9, 19, 28, 38, 68..." class="w-full px-3 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-slate-800 text-sm bg-white"></textarea>
+          <div id="specialPreviewChips" class="flex flex-wrap gap-1 min-h-[18px] text-[11px] text-slate-500">
+            Chưa nhập số quà đặc biệt nào.
+          </div>
         </div>
       </div>
 
@@ -418,21 +430,24 @@
       const SETTINGS_PASSWORD = 'Anh20071997@';
 
       const calledNumbers = new Set();
+      // Lưu lịch sử dạng { num, phase: 'regular' | 'special' | 'other' }
       const calledHistory = [];
       let victoryAudio = null;
       let spinAudio = null;
-      let pendingNumber = null;
+      let pendingDraw = null;
       let isCalling = false;
       let lastCalledNumber = null;
       let spinTimer = null;
       let countdownSec = 15;
 
-      // CẤU HÌNH NGƯỜI CHƠI, PHẠM VI BẢNG SỐ & LUCKY NUMBERS
+      // CẤU HÌNH NGƯỜI CHƠI, PHẠM VI BẢNG SỐ & 2 DÃY QUÀ
       let totalPlayers = 0;
       let maxBoardNumber = 90;
-      let luckyNumbers = [];
-      let skipFirstTurns = 0;
-      let priorityMultiplier = 15;
+      let drawOrder = 'regular_first'; // 'regular_first' | 'special_first'
+      let regularGiftCount = 5;
+      let regularLuckyNumbers = [];
+      let specialGiftCount = 15;
+      let specialLuckyNumbers = [];
 
       const defaultSpinTrack = 'nhacquayso1.mp3';
       const spinPlaylist = [
@@ -481,18 +496,22 @@
       const btnClearLucky = document.getElementById('btnClearLucky');
       const inputTotalPlayers = document.getElementById('inputTotalPlayers');
       const boardRangePreview = document.getElementById('boardRangePreview');
-      const inputLuckyNumbers = document.getElementById('inputLuckyNumbers');
-      const luckyPreviewChips = document.getElementById('luckyPreviewChips');
-      const inputSkipFirstTurns = document.getElementById('inputSkipFirstTurns');
-      const skipTurnsPreview = document.getElementById('skipTurnsPreview');
-      const selectPriority = document.getElementById('selectPriority');
+      const selectDrawOrder = document.getElementById('selectDrawOrder');
+      const progressPreview = document.getElementById('progressPreview');
+
+      const inputRegularCount = document.getElementById('inputRegularCount');
+      const inputRegularLucky = document.getElementById('inputRegularLucky');
+      const regularPreviewChips = document.getElementById('regularPreviewChips');
+
+      const inputSpecialCount = document.getElementById('inputSpecialCount');
+      const inputSpecialLucky = document.getElementById('inputSpecialLucky');
+      const specialPreviewChips = document.getElementById('specialPreviewChips');
 
       function computeMaxBoardNumber(players) {
         if (!players || players <= 0) return 90;
         return Math.min(90, Math.max(1, players));
       }
 
-      // Hàm tách chuỗi số từ ô nhập Lucky Numbers
       function parseLuckyInput(rawText, currentMax) {
         const matches = String(rawText).match(/\d+/g);
         if (!matches) return [];
@@ -506,51 +525,84 @@
         return Array.from(uniqueValid).sort((a, b) => a - b);
       }
 
-      function updateSkipTurnsPreview() {
-        const skipVal = Math.max(0, parseInt(inputSkipFirstTurns.value, 10) || 0);
-        if (skipVal > 0) {
-          skipTurnsPreview.textContent = `→ ${skipVal} lượt đầu KHÔNG ra dãy Lucky (chỉ quay số thường). Bắt đầu mở khóa từ lượt thứ ${skipVal + 1}.`;
-        } else {
-          skipTurnsPreview.textContent = '→ Ưu tiên Lucky ngay từ lượt quay đầu tiên.';
+      function getPhaseCounts() {
+        let regularDrawn = 0;
+        let specialDrawn = 0;
+        for (const item of calledHistory) {
+          if (item.phase === 'regular') regularDrawn++;
+          else if (item.phase === 'special') specialDrawn++;
         }
+        return { regularDrawn, specialDrawn };
       }
 
-      // Hiển thị trực tiếp các số Lucky hợp lệ & tỷ lệ % ra số ngay trong Modal Cài Đặt
-      function renderLuckyPreview() {
-        const valPlayers = parseInt(inputTotalPlayers.value, 10);
-        const currentMax = computeMaxBoardNumber(valPlayers);
-        const parsedList = parseLuckyInput(inputLuckyNumbers.value, currentMax);
-        const mult = parseInt(selectPriority.value, 10) || 15;
-
-        if (parsedList.length === 0) {
-          luckyPreviewChips.innerHTML = '<span class="text-slate-400">Chưa có số ưu tiên hợp lệ (nhập số từ 1 đến ' + currentMax + ').</span>';
+      function renderGroupPreview(list, containerEl, quota, badgeClasses, emptyText, currentMax) {
+        if (list.length === 0) {
+          containerEl.innerHTML = `<span class="text-slate-400">${emptyText} (từ 1 đến ${currentMax}).</span>`;
           return;
         }
-
-        let probText = '';
-        if (mult >= 9999) {
-          probText = '100% ra hết nhóm này trước';
-        } else {
-          const normalCount = Math.max(0, currentMax - parsedList.length);
-          const luckyTickets = parsedList.length * mult;
-          const totalTickets = luckyTickets + normalCount;
-          const pct = totalTickets > 0 ? Math.round((luckyTickets / totalTickets) * 100) : 100;
-          probText = `Tỷ lệ bốc trúng nhóm này: ~${pct}%`;
-        }
-
-        const badgesHtml = parsedList
-          .map(n => `<span class="px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-red-800 font-black">${n < 10 ? '0' + n : n}</span>`)
+        const badgesHtml = list
+          .map(n => `<span class="px-2 py-0.5 rounded-md font-black ${badgeClasses}">${n < 10 ? '0' + n : n}</span>`)
           .join('');
-
-        luckyPreviewChips.innerHTML = `
+        const warnHtml = list.length < quota
+          ? `<span class="text-rose-600 font-bold"> (Thiếu ${quota - list.length} số so với số quà!)</span>`
+          : '';
+        containerEl.innerHTML = `
           <div class="w-full flex flex-wrap items-center gap-1">${badgesHtml}</div>
-          <div class="w-full text-[11px] font-bold text-emerald-700 mt-0.5">✓ Đã nhận ${parsedList.length} số (${probText})</div>
+          <div class="w-full text-[11px] font-bold text-emerald-700 mt-0.5">✓ Đã nhận ${list.length} số cho ${quota} phần quà${warnHtml}</div>
         `;
       }
 
+      function renderAllPreviews() {
+        const valPlayers = parseInt(inputTotalPlayers.value, 10);
+        const currentMax = computeMaxBoardNumber(valPlayers);
+        const formattedMax = currentMax < 10 ? `0${currentMax}` : currentMax;
+
+        if (!isNaN(valPlayers) && valPlayers > 0) {
+          if (valPlayers < 90) {
+            boardRangePreview.textContent = `→ Bảng số: 01 đến ${formattedMax} (khóa ${currentMax + 1}-90)`;
+          } else {
+            boardRangePreview.textContent = `→ Bảng số: 01 đến 90 (${valPlayers} người)`;
+          }
+        } else {
+          boardRangePreview.textContent = '→ Bảng số mặc định: 01 đến 90';
+        }
+
+        const regQuota = Math.max(0, parseInt(inputRegularCount.value, 10) || 0);
+        const specQuota = Math.max(0, parseInt(inputSpecialCount.value, 10) || 0);
+
+        const regList = parseLuckyInput(inputRegularLucky.value, currentMax);
+        const specList = parseLuckyInput(inputSpecialLucky.value, currentMax);
+
+        renderGroupPreview(
+          regList,
+          regularPreviewChips,
+          regQuota,
+          'bg-blue-100 border border-blue-300 text-blue-900',
+          'Chưa có số quà thường hợp lệ',
+          currentMax
+        );
+        renderGroupPreview(
+          specList,
+          specialPreviewChips,
+          specQuota,
+          'bg-amber-100 border border-amber-400 text-red-800',
+          'Chưa có số quà đặc biệt hợp lệ',
+          currentMax
+        );
+
+        const { regularDrawn, specialDrawn } = getPhaseCounts();
+        progressPreview.textContent = `Đã quay: ${regularDrawn}/${regQuota} thường • ${specialDrawn}/${specQuota} đặc biệt`;
+      }
+
+      inputTotalPlayers.addEventListener('input', renderAllPreviews);
+      inputRegularCount.addEventListener('input', renderAllPreviews);
+      inputRegularLucky.addEventListener('input', renderAllPreviews);
+      inputSpecialCount.addEventListener('input', renderAllPreviews);
+      inputSpecialLucky.addEventListener('input', renderAllPreviews);
+
       function updateUndoButtonState() {
         if (!isCalling && calledHistory.length > 0) {
-          const latest = calledHistory[calledHistory.length - 1];
+          const latest = calledHistory[calledHistory.length - 1].num;
           const formatted = latest < 10 ? `0${latest}` : latest;
           btnUndoLastNumber.disabled = false;
           btnUndoLastNumber.classList.remove('opacity-50', 'cursor-not-allowed');
@@ -594,52 +646,38 @@
         updateUndoButtonState();
       }
 
-      function updateRangePreviewText() {
-        const val = parseInt(inputTotalPlayers.value, 10);
-        const maxNum = computeMaxBoardNumber(val);
-        const formattedMax = maxNum < 10 ? `0${maxNum}` : maxNum;
-        if (!isNaN(val) && val > 0) {
-          if (val < 90) {
-            boardRangePreview.textContent = `→ Bảng số tự động thu gọn: Từ 01 đến ${formattedMax} (khóa số ${maxNum + 1} - 90)`;
-          } else {
-            boardRangePreview.textContent = `→ Bảng số hoạt động đủ: Từ 01 đến 90 (${val} người chơi)`;
-          }
-        } else {
-          boardRangePreview.textContent = '→ Bảng số hoạt động mặc định: Từ 01 đến 90';
-        }
-        renderLuckyPreview();
-      }
-
-      inputTotalPlayers.addEventListener('input', updateRangePreviewText);
-      inputLuckyNumbers.addEventListener('input', renderLuckyPreview);
-      inputSkipFirstTurns.addEventListener('input', updateSkipTurnsPreview);
-      selectPriority.addEventListener('change', renderLuckyPreview);
-
       function loadSavedSettings() {
         try {
           const savedPlayers = localStorage.getItem('loto_total_players');
-          const savedLucky = localStorage.getItem('loto_lucky_numbers');
-          const savedSkip = localStorage.getItem('loto_skip_first_turns');
-          const savedPriority = localStorage.getItem('loto_priority_multiplier');
+          const savedOrder = localStorage.getItem('loto_draw_order');
+          const savedRegCount = localStorage.getItem('loto_regular_gift_count');
+          const savedRegNums = localStorage.getItem('loto_regular_lucky_numbers');
+          const savedSpecCount = localStorage.getItem('loto_special_gift_count');
+          const savedSpecNums = localStorage.getItem('loto_special_lucky_numbers');
 
           if (savedPlayers && parseInt(savedPlayers, 10) > 0) {
             totalPlayers = parseInt(savedPlayers, 10);
-            inputTotalPlayers.value = totalPlayers;
           }
-          if (savedLucky) {
-            const parsed = JSON.parse(savedLucky);
+          if (savedOrder === 'special_first' || savedOrder === 'regular_first') {
+            drawOrder = savedOrder;
+          }
+          if (savedRegCount !== null && !isNaN(parseInt(savedRegCount, 10))) {
+            regularGiftCount = Math.max(0, parseInt(savedRegCount, 10));
+          }
+          if (savedRegNums) {
+            const parsed = JSON.parse(savedRegNums);
             if (Array.isArray(parsed)) {
-              luckyNumbers = parsed.map(n => Number(n)).filter(n => !isNaN(n) && n >= 1 && n <= 90);
-              inputLuckyNumbers.value = luckyNumbers.join(', ');
+              regularLuckyNumbers = parsed.map(n => Number(n)).filter(n => !isNaN(n) && n >= 1 && n <= 90);
             }
           }
-          if (savedSkip !== null) {
-            skipFirstTurns = Math.max(0, parseInt(savedSkip, 10) || 0);
-            inputSkipFirstTurns.value = skipFirstTurns > 0 ? skipFirstTurns : '';
+          if (savedSpecCount !== null && !isNaN(parseInt(savedSpecCount, 10))) {
+            specialGiftCount = Math.max(0, parseInt(savedSpecCount, 10));
           }
-          if (savedPriority) {
-            priorityMultiplier = parseInt(savedPriority, 10) || 15;
-            selectPriority.value = String(priorityMultiplier);
+          if (savedSpecNums) {
+            const parsed = JSON.parse(savedSpecNums);
+            if (Array.isArray(parsed)) {
+              specialLuckyNumbers = parsed.map(n => Number(n)).filter(n => !isNaN(n) && n >= 1 && n <= 90);
+            }
           }
         } catch (e) {}
         applyBoardRangeUI();
@@ -661,11 +699,12 @@
         if (inputAdminPassword.value === SETTINGS_PASSWORD) {
           closePasswordPrompt();
           inputTotalPlayers.value = totalPlayers > 0 ? totalPlayers : '';
-          inputLuckyNumbers.value = luckyNumbers.join(', ');
-          inputSkipFirstTurns.value = skipFirstTurns > 0 ? skipFirstTurns : '';
-          selectPriority.value = String(priorityMultiplier);
-          updateRangePreviewText();
-          updateSkipTurnsPreview();
+          selectDrawOrder.value = drawOrder;
+          inputRegularCount.value = String(regularGiftCount);
+          inputRegularLucky.value = regularLuckyNumbers.join(', ');
+          inputSpecialCount.value = String(specialGiftCount);
+          inputSpecialLucky.value = specialLuckyNumbers.join(', ');
+          renderAllPreviews();
           settingsModal.classList.remove('hidden');
         } else {
           passwordErrorMsg.classList.remove('hidden');
@@ -697,11 +736,12 @@
 
       btnClearLucky.addEventListener('click', () => {
         inputTotalPlayers.value = '';
-        inputLuckyNumbers.value = '';
-        inputSkipFirstTurns.value = '';
-        selectPriority.value = '15';
-        updateRangePreviewText();
-        updateSkipTurnsPreview();
+        selectDrawOrder.value = 'regular_first';
+        inputRegularCount.value = '5';
+        inputRegularLucky.value = '';
+        inputSpecialCount.value = '15';
+        inputSpecialLucky.value = '';
+        renderAllPreviews();
       });
 
       btnSaveSettings.addEventListener('click', () => {
@@ -709,15 +749,19 @@
         totalPlayers = (!isNaN(parsedPlayers) && parsedPlayers > 0) ? parsedPlayers : 0;
         const currentMax = computeMaxBoardNumber(totalPlayers);
 
-        luckyNumbers = parseLuckyInput(inputLuckyNumbers.value, currentMax);
-        skipFirstTurns = Math.max(0, parseInt(inputSkipFirstTurns.value, 10) || 0);
-        priorityMultiplier = parseInt(selectPriority.value, 10) || 15;
+        drawOrder = selectDrawOrder.value === 'special_first' ? 'special_first' : 'regular_first';
+        regularGiftCount = Math.max(0, parseInt(inputRegularCount.value, 10) || 0);
+        regularLuckyNumbers = parseLuckyInput(inputRegularLucky.value, currentMax);
+        specialGiftCount = Math.max(0, parseInt(inputSpecialCount.value, 10) || 0);
+        specialLuckyNumbers = parseLuckyInput(inputSpecialLucky.value, currentMax);
 
         try {
           localStorage.setItem('loto_total_players', String(totalPlayers));
-          localStorage.setItem('loto_lucky_numbers', JSON.stringify(luckyNumbers));
-          localStorage.setItem('loto_skip_first_turns', String(skipFirstTurns));
-          localStorage.setItem('loto_priority_multiplier', String(priorityMultiplier));
+          localStorage.setItem('loto_draw_order', drawOrder);
+          localStorage.setItem('loto_regular_gift_count', String(regularGiftCount));
+          localStorage.setItem('loto_regular_lucky_numbers', JSON.stringify(regularLuckyNumbers));
+          localStorage.setItem('loto_special_gift_count', String(specialGiftCount));
+          localStorage.setItem('loto_special_lucky_numbers', JSON.stringify(specialLuckyNumbers));
         } catch (e) {}
 
         applyBoardRangeUI();
@@ -877,10 +921,39 @@
         }
       }
 
+      // Chọn số theo đúng 2 dãy quà (Quà Thường chỉ lấy từ Dãy Thường, Quà Đặc Biệt chỉ lấy từ Dãy Đặc Biệt)
+      function pickNextDraw(uncalledNumbers) {
+        const regSet = new Set(regularLuckyNumbers);
+        const specSet = new Set(specialLuckyNumbers);
+
+        const uncalledRegular = uncalledNumbers.filter(n => regSet.has(n));
+        const uncalledSpecial = uncalledNumbers.filter(n => specSet.has(n));
+
+        const { regularDrawn, specialDrawn } = getPhaseCounts();
+
+        const order = drawOrder === 'special_first'
+          ? ['special', 'regular']
+          : ['regular', 'special'];
+
+        for (const phase of order) {
+          if (phase === 'regular' && regularDrawn < regularGiftCount && uncalledRegular.length > 0) {
+            const idx = Math.floor(Math.random() * uncalledRegular.length);
+            return { num: uncalledRegular[idx], phase: 'regular' };
+          }
+          if (phase === 'special' && specialDrawn < specialGiftCount && uncalledSpecial.length > 0) {
+            const idx = Math.floor(Math.random() * uncalledSpecial.length);
+            return { num: uncalledSpecial[idx], phase: 'special' };
+          }
+        }
+
+        // Sau khi đã quay đủ số phần quà cấu hình, quay ngẫu nhiên các số còn lại trên bảng
+        const idx = Math.floor(Math.random() * uncalledNumbers.length);
+        return { num: uncalledNumbers[idx], phase: 'other' };
+      }
+
       function startCalling15s() {
         if (isCalling) return;
 
-        // Lọc các số chưa gọi trong phạm vi 1..maxBoardNumber
         const uncalledNumbers = [];
         for (let i = 1; i <= maxBoardNumber; i++) {
           if (!calledNumbers.has(i)) uncalledNumbers.push(i);
@@ -891,36 +964,7 @@
           return;
         }
 
-        // Đếm số lượt hợp lệ đã gọi trong bảng hiện tại
-        const validTurnCount = uncalledNumbers.length > 0
-          ? (maxBoardNumber - uncalledNumbers.length)
-          : maxBoardNumber;
-
-        const luckySet = new Set(luckyNumbers.map(n => Number(n)));
-        const uncalledNonLucky = uncalledNumbers.filter(num => !luckySet.has(num));
-        const uncalledLucky = uncalledNumbers.filter(num => luckySet.has(num));
-
-        let pool = [];
-
-        // Giai đoạn đầu: Bỏ qua hoàn toàn dãy Lucky trong N lượt đầu tiên (nếu vẫn còn số thường)
-        if (skipFirstTurns > 0 && validTurnCount < skipFirstTurns && uncalledNonLucky.length > 0) {
-          pool = [...uncalledNonLucky];
-        } else if (priorityMultiplier >= 9999 && uncalledLucky.length > 0) {
-          // Chế độ 100% Tuyệt đối: Chỉ bốc trong dãy Lucky cho đến khi hết dãy này
-          pool = [...uncalledLucky];
-        } else {
-          // Bốc theo trọng số ưu tiên
-          const mult = Math.max(1, Number(priorityMultiplier) || 1);
-          for (const num of uncalledNumbers) {
-            const weight = luckySet.has(num) ? mult : 1;
-            for (let k = 0; k < weight; k++) {
-              pool.push(num);
-            }
-          }
-        }
-
-        const randomIndex = Math.floor(Math.random() * pool.length);
-        pendingNumber = pool[randomIndex];
+        pendingDraw = pickNextDraw(uncalledNumbers);
         isCalling = true;
 
         ballContainer.classList.add('hidden');
@@ -954,12 +998,15 @@
           if (countdownSec <= 0) {
             clearInterval(spinTimer);
             spinTimer = null;
-            revealWinningBall(pendingNumber);
+            revealWinningBall(pendingDraw);
           }
         }, 1000);
       }
 
-      function revealWinningBall(num) {
+      function revealWinningBall(drawObj) {
+        if (!drawObj) return;
+        const { num, phase } = drawObj;
+
         if (spinTimer) {
           clearInterval(spinTimer);
           spinTimer = null;
@@ -967,7 +1014,7 @@
         stopAudio(spinAudio);
 
         isCalling = false;
-        pendingNumber = null;
+        pendingDraw = null;
         lastCalledNumber = num;
         rotationSpeed = 0.03;
 
@@ -985,7 +1032,7 @@
         subText.textContent = `Lồng cầu đã thả viên bi trúng: SỐ ${formatted}`;
 
         calledNumbers.add(num);
-        calledHistory.push(num);
+        calledHistory.push({ num, phase });
         const cell = document.getElementById(`cell-${num}`);
         if (cell) cell.classList.add('called');
 
@@ -995,7 +1042,8 @@
       btnUndoLastNumber.addEventListener('click', () => {
         if (isCalling || calledHistory.length === 0) return;
 
-        const targetNum = calledHistory[calledHistory.length - 1];
+        const targetItem = calledHistory[calledHistory.length - 1];
+        const targetNum = targetItem.num;
         const formattedTarget = targetNum < 10 ? `0${targetNum}` : targetNum;
 
         if (!confirm(`Xóa số ${formattedTarget} vừa ra và hoàn lại vào bể số để quay tiếp?`)) {
@@ -1009,7 +1057,7 @@
         if (cell) cell.classList.remove('called');
 
         if (calledHistory.length > 0) {
-          const prevNum = calledHistory[calledHistory.length - 1];
+          const prevNum = calledHistory[calledHistory.length - 1].num;
           const formattedPrev = prevNum < 10 ? `0${prevNum}` : prevNum;
           lastCalledNumber = prevNum;
           bigDisplay.textContent = formattedPrev;
@@ -1033,8 +1081,8 @@
       btnSpinRandom.addEventListener('click', startCalling15s);
 
       btnSkipSound.addEventListener('click', () => {
-        if (isCalling && pendingNumber !== null) {
-          revealWinningBall(pendingNumber);
+        if (isCalling && pendingDraw !== null) {
+          revealWinningBall(pendingDraw);
         }
       });
 
@@ -1112,7 +1160,7 @@
           calledHistory.length = 0;
           lastCalledNumber = null;
           isCalling = false;
-          pendingNumber = null;
+          pendingDraw = null;
           rotationSpeed = 0.03;
 
           for (let i = 1; i <= 90; i++) {
