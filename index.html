@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lô Tô Chợ Lớn Quảng Ngãi  - Mừng Sinh Nhật Thứ 9</title>
+  <title>Lô Tô Chợ Lớn Quảng Ngãi 1 - Mừng Sinh Nhật Thứ 9</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- NẠP FILE CẤU HÌNH 2 DÃY SỐ TỪ FILE RIÊNG (lucky-numbers.js) -->
+  <script src="lucky-numbers.js"></script>
   <style>
     .called {
       background: radial-gradient(circle, #ef4444 0%, #b91c1c 100%) !important;
@@ -116,7 +118,7 @@
     </div>
   </div>
 
-  <!-- MODAL CÀI ĐẶT NGƯỜI CHƠI & 2 DÃY QUÀ -->
+  <!-- MODAL CÀI ĐẶT (CHỈ NHẬP SỐ NGƯỜI CHƠI, THỨ TỰ & SỐ LƯỢNG QUÀ) -->
   <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white border-2 border-amber-400 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative select-text my-auto">
       <div class="flex items-center justify-between pb-3 mb-4 border-b border-orange-100">
@@ -153,38 +155,31 @@
           </div>
         </div>
 
-        <!-- DÃY 1: QUÀ THƯỜNG -->
-        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="inputRegularLucky" class="text-xs font-black uppercase text-blue-800">
-              🎁 Dãy số nhận Quà Thường
+        <!-- CHỈ NHẬP SỐ LƯỢNG PHẦN QUÀ -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200">
+            <label for="inputRegularCount" class="block text-xs font-black uppercase text-blue-800 mb-1.5">
+              🎁 Số Quà Thường
             </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[11px] font-bold text-blue-900">Số quà:</span>
-              <input id="inputRegularCount" type="number" min="0" max="90" value="5" class="w-16 px-2 py-1 rounded-lg border border-blue-300 font-black text-center text-blue-900 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
+            <input id="inputRegularCount" type="number" min="0" max="90" value="5" class="w-full px-3 py-2 rounded-xl border border-blue-300 font-black text-center text-blue-900 text-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
           </div>
-          <textarea id="inputRegularLucky" rows="2" placeholder="Nhập các số được nhận quà thường. Ví dụ: 1, 5, 12, 24, 36" class="w-full px-3 py-2 rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-slate-800 text-sm bg-white"></textarea>
-          <div id="regularPreviewChips" class="flex flex-wrap gap-1 min-h-[18px] text-[11px] text-slate-500">
-            Chưa nhập số quà thường nào.
+
+          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-300">
+            <label for="inputSpecialCount" class="block text-xs font-black uppercase text-red-700 mb-1.5">
+              🌟 Số Quà Đặc Biệt
+            </label>
+            <input id="inputSpecialCount" type="number" min="0" max="90" value="15" class="w-full px-3 py-2 rounded-xl border border-amber-400 font-black text-center text-red-900 text-lg bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
           </div>
         </div>
 
-        <!-- DÃY 2: QUÀ ĐẶC BIỆT -->
-        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="inputSpecialLucky" class="text-xs font-black uppercase text-red-700">
-              🌟 Dãy số nhận Quà Đặc Biệt
-            </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[11px] font-bold text-red-900">Số quà:</span>
-              <input id="inputSpecialCount" type="number" min="0" max="90" value="15" class="w-16 px-2 py-1 rounded-lg border border-amber-400 font-black text-center text-red-900 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
-            </div>
+        <!-- TRẠNG THÁI FILE lucky-numbers.js -->
+        <div id="configFileStatusBox" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase text-slate-700">📄 Dữ liệu từ file <code class="text-blue-700">lucky-numbers.js</code></span>
+            <span id="configFileBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Đã nạp</span>
           </div>
-          <textarea id="inputSpecialLucky" rows="2" placeholder="Nhập các số được nhận quà đặc biệt. Ví dụ: 9, 19, 28, 38, 68..." class="w-full px-3 py-2 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-slate-800 text-sm bg-white"></textarea>
-          <div id="specialPreviewChips" class="flex flex-wrap gap-1 min-h-[18px] text-[11px] text-slate-500">
-            Chưa nhập số quà đặc biệt nào.
-          </div>
+          <div id="regularPreviewChips" class="flex flex-wrap gap-1 text-[11px] text-slate-600"></div>
+          <div id="specialPreviewChips" class="flex flex-wrap gap-1 text-[11px] text-slate-600 pt-1 border-t border-slate-200"></div>
         </div>
       </div>
 
@@ -416,13 +411,14 @@
       let spinTimer = null;
       let countdownSec = 15;
 
-      // CẤU HÌNH NGƯỜI CHƠI, PHẠM VI BẢNG SỐ & 2 DÃY QUÀ
+      // CẤU HÌNH NGƯỜI CHƠI, PHẠM VI BẢNG SỐ & 2 DÃY QUÀ (NẠP TỪ lucky-numbers.js)
       let totalPlayers = 0;
       let maxBoardNumber = 90;
       let drawOrder = 'regular_first';
       let regularGiftCount = 5;
-      let regularLuckyNumbers = [];
       let specialGiftCount = 15;
+      let hasExternalConfig = Boolean(window.LUCKY_CONFIG && typeof window.LUCKY_CONFIG === 'object');
+      let regularLuckyNumbers = [];
       let specialLuckyNumbers = [];
 
       const defaultSpinTrack = 'nhacquayso1.mp3';
@@ -474,11 +470,9 @@
       const progressPreview = document.getElementById('progressPreview');
 
       const inputRegularCount = document.getElementById('inputRegularCount');
-      const inputRegularLucky = document.getElementById('inputRegularLucky');
-      const regularPreviewChips = document.getElementById('regularPreviewChips');
-
       const inputSpecialCount = document.getElementById('inputSpecialCount');
-      const inputSpecialLucky = document.getElementById('inputSpecialLucky');
+      const configFileBadge = document.getElementById('configFileBadge');
+      const regularPreviewChips = document.getElementById('regularPreviewChips');
       const specialPreviewChips = document.getElementById('specialPreviewChips');
 
       function computeMaxBoardNumber(players) {
@@ -486,17 +480,27 @@
         return Math.min(90, Math.max(1, players));
       }
 
-      function parseLuckyInput(rawText, currentMax) {
-        const matches = String(rawText).match(/\d+/g);
-        if (!matches) return [];
+      function normalizeList(arr, currentMax) {
+        if (!Array.isArray(arr)) return [];
         const uniqueValid = new Set();
-        for (const token of matches) {
-          const n = parseInt(token, 10);
+        for (const val of arr) {
+          const n = parseInt(val, 10);
           if (!isNaN(n) && n >= 1 && n <= currentMax) {
             uniqueValid.add(n);
           }
         }
         return Array.from(uniqueValid).sort((a, b) => a - b);
+      }
+
+      function refreshLuckyListsFromConfig() {
+        const currentMax = computeMaxBoardNumber(totalPlayers);
+        if (hasExternalConfig) {
+          regularLuckyNumbers = normalizeList(window.LUCKY_CONFIG.regular, currentMax);
+          specialLuckyNumbers = normalizeList(window.LUCKY_CONFIG.special, currentMax);
+        } else {
+          regularLuckyNumbers = [];
+          specialLuckyNumbers = [];
+        }
       }
 
       function getPhaseCounts() {
@@ -509,20 +513,24 @@
         return { regularDrawn, specialDrawn };
       }
 
-      function renderGroupPreview(list, containerEl, quota, badgeClasses, emptyText, currentMax) {
+      function renderGroupPreview(label, list, containerEl, quota, badgeClasses) {
+        if (!hasExternalConfig) {
+          containerEl.innerHTML = `<span class="text-rose-600 font-bold">${label}: Chưa tìm thấy file lucky-numbers.js cùng thư mục!</span>`;
+          return;
+        }
         if (list.length === 0) {
-          containerEl.innerHTML = `<span class="text-slate-400">${emptyText} (từ 1 đến ${currentMax}).</span>`;
+          containerEl.innerHTML = `<span class="text-slate-500 font-semibold">${label}: Chưa có số hợp lệ.</span>`;
           return;
         }
         const badgesHtml = list
-          .map(n => `<span class="px-2 py-0.5 rounded-md font-black ${badgeClasses}">${n < 10 ? '0' + n : n}</span>`)
+          .map(n => `<span class="px-1.5 py-0.5 rounded font-black ${badgeClasses}">${n < 10 ? '0' + n : n}</span>`)
           .join('');
         const warnHtml = list.length < quota
-          ? `<span class="text-rose-600 font-bold"> (Thiếu ${quota - list.length} số so với số quà!)</span>`
+          ? ` <span class="text-rose-600 font-bold">(Thiếu ${quota - list.length} số so với số quà!)</span>`
           : '';
         containerEl.innerHTML = `
-          <div class="w-full flex flex-wrap items-center gap-1">${badgesHtml}</div>
-          <div class="w-full text-[11px] font-bold text-emerald-700 mt-0.5">✓ Đã nhận ${list.length} số cho ${quota} phần quà${warnHtml}</div>
+          <div class="w-full text-[11px] font-bold text-slate-700 mb-0.5">${label} (${list.length} số)${warnHtml}:</div>
+          <div class="w-full flex flex-wrap gap-1">${badgesHtml}</div>
         `;
       }
 
@@ -544,25 +552,19 @@
         const regQuota = Math.max(0, parseInt(inputRegularCount.value, 10) || 0);
         const specQuota = Math.max(0, parseInt(inputSpecialCount.value, 10) || 0);
 
-        const regList = parseLuckyInput(inputRegularLucky.value, currentMax);
-        const specList = parseLuckyInput(inputSpecialLucky.value, currentMax);
+        if (hasExternalConfig) {
+          configFileBadge.textContent = '✓ Đã nạp';
+          configFileBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        } else {
+          configFileBadge.textContent = '⚠ Thiếu file';
+          configFileBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        }
 
-        renderGroupPreview(
-          regList,
-          regularPreviewChips,
-          regQuota,
-          'bg-blue-100 border border-blue-300 text-blue-900',
-          'Chưa có số quà thường hợp lệ',
-          currentMax
-        );
-        renderGroupPreview(
-          specList,
-          specialPreviewChips,
-          specQuota,
-          'bg-amber-100 border border-amber-400 text-red-800',
-          'Chưa có số quà đặc biệt hợp lệ',
-          currentMax
-        );
+        const previewReg = hasExternalConfig ? normalizeList(window.LUCKY_CONFIG.regular, currentMax) : [];
+        const previewSpec = hasExternalConfig ? normalizeList(window.LUCKY_CONFIG.special, currentMax) : [];
+
+        renderGroupPreview('🎁 Dãy Thường', previewReg, regularPreviewChips, regQuota, 'bg-blue-100 border border-blue-300 text-blue-900');
+        renderGroupPreview('🌟 Dãy Đặc Biệt', previewSpec, specialPreviewChips, specQuota, 'bg-amber-100 border border-amber-400 text-red-800');
 
         const { regularDrawn, specialDrawn } = getPhaseCounts();
         progressPreview.textContent = `Đã quay: ${regularDrawn}/${regQuota} thường • ${specialDrawn}/${specQuota} đặc biệt`;
@@ -570,9 +572,7 @@
 
       inputTotalPlayers.addEventListener('input', renderAllPreviews);
       inputRegularCount.addEventListener('input', renderAllPreviews);
-      inputRegularLucky.addEventListener('input', renderAllPreviews);
       inputSpecialCount.addEventListener('input', renderAllPreviews);
-      inputSpecialLucky.addEventListener('input', renderAllPreviews);
 
       function updateUndoButtonState() {
         if (!isCalling && calledHistory.length > 0) {
@@ -594,6 +594,7 @@
         maxBoardNumber = computeMaxBoardNumber(totalPlayers);
         const formattedMax = maxBoardNumber < 10 ? `0${maxBoardNumber}` : maxBoardNumber;
 
+        refreshLuckyListsFromConfig();
         boardTitleText.textContent = `Bảng Dò Số (1 - ${maxBoardNumber})`;
 
         let validCalledCount = 0;
@@ -625,9 +626,7 @@
           const savedPlayers = localStorage.getItem('loto_total_players');
           const savedOrder = localStorage.getItem('loto_draw_order');
           const savedRegCount = localStorage.getItem('loto_regular_gift_count');
-          const savedRegNums = localStorage.getItem('loto_regular_lucky_numbers');
           const savedSpecCount = localStorage.getItem('loto_special_gift_count');
-          const savedSpecNums = localStorage.getItem('loto_special_lucky_numbers');
 
           if (savedPlayers && parseInt(savedPlayers, 10) > 0) {
             totalPlayers = parseInt(savedPlayers, 10);
@@ -638,20 +637,8 @@
           if (savedRegCount !== null && !isNaN(parseInt(savedRegCount, 10))) {
             regularGiftCount = Math.max(0, parseInt(savedRegCount, 10));
           }
-          if (savedRegNums) {
-            const parsed = JSON.parse(savedRegNums);
-            if (Array.isArray(parsed)) {
-              regularLuckyNumbers = parsed.map(n => Number(n)).filter(n => !isNaN(n) && n >= 1 && n <= 90);
-            }
-          }
           if (savedSpecCount !== null && !isNaN(parseInt(savedSpecCount, 10))) {
             specialGiftCount = Math.max(0, parseInt(savedSpecCount, 10));
-          }
-          if (savedSpecNums) {
-            const parsed = JSON.parse(savedSpecNums);
-            if (Array.isArray(parsed)) {
-              specialLuckyNumbers = parsed.map(n => Number(n)).filter(n => !isNaN(n) && n >= 1 && n <= 90);
-            }
           }
         } catch (e) {}
         applyBoardRangeUI();
@@ -675,9 +662,7 @@
           inputTotalPlayers.value = totalPlayers > 0 ? totalPlayers : '';
           selectDrawOrder.value = drawOrder;
           inputRegularCount.value = String(regularGiftCount);
-          inputRegularLucky.value = regularLuckyNumbers.join(', ');
           inputSpecialCount.value = String(specialGiftCount);
-          inputSpecialLucky.value = specialLuckyNumbers.join(', ');
           renderAllPreviews();
           settingsModal.classList.remove('hidden');
         } else {
@@ -712,30 +697,22 @@
         inputTotalPlayers.value = '';
         selectDrawOrder.value = 'regular_first';
         inputRegularCount.value = '5';
-        inputRegularLucky.value = '';
         inputSpecialCount.value = '15';
-        inputSpecialLucky.value = '';
         renderAllPreviews();
       });
 
       btnSaveSettings.addEventListener('click', () => {
         const parsedPlayers = parseInt(inputTotalPlayers.value, 10);
         totalPlayers = (!isNaN(parsedPlayers) && parsedPlayers > 0) ? parsedPlayers : 0;
-        const currentMax = computeMaxBoardNumber(totalPlayers);
-
         drawOrder = selectDrawOrder.value === 'special_first' ? 'special_first' : 'regular_first';
         regularGiftCount = Math.max(0, parseInt(inputRegularCount.value, 10) || 0);
-        regularLuckyNumbers = parseLuckyInput(inputRegularLucky.value, currentMax);
         specialGiftCount = Math.max(0, parseInt(inputSpecialCount.value, 10) || 0);
-        specialLuckyNumbers = parseLuckyInput(inputSpecialLucky.value, currentMax);
 
         try {
           localStorage.setItem('loto_total_players', String(totalPlayers));
           localStorage.setItem('loto_draw_order', drawOrder);
           localStorage.setItem('loto_regular_gift_count', String(regularGiftCount));
-          localStorage.setItem('loto_regular_lucky_numbers', JSON.stringify(regularLuckyNumbers));
           localStorage.setItem('loto_special_gift_count', String(specialGiftCount));
-          localStorage.setItem('loto_special_lucky_numbers', JSON.stringify(specialLuckyNumbers));
         } catch (e) {}
 
         applyBoardRangeUI();
@@ -1036,7 +1013,6 @@
 
         applyBoardRangeUI();
 
-        // Mở ra là hiện màn chúc mừng số chiến thắng & tự phát nhạc ngẫu nhiên
         openWinnerCelebration();
         playRandomVictoryMusic();
       }
