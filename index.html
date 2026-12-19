@@ -238,13 +238,13 @@
     <!-- Header -->
     <header class="w-full flex flex-col items-center justify-between py-3 px-4 sm:px-6 bg-white border border-amber-300 rounded-3xl gap-2.5 shadow-md">
       <div class="w-full flex justify-between items-center pb-2 border-b border-orange-100">
-        <div class="flex items-center gap-2">
+        <div id="secretSettingsTrigger" class="flex items-center gap-2 cursor-default" title="">
           <span class="text-xl">🎪</span>
           <span class="text-xs uppercase font-black tracking-wider text-red-600">Sân Khấu Lô Tô Trực Tiếp</span>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="btnOpenSettings" type="button" class="px-3.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-xl border border-amber-300 transition shadow-sm cursor-pointer">
+          <button id="btnOpenSettings" type="button" class="hidden px-3.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-xl border border-amber-300 transition shadow-sm cursor-pointer">
             🔒 Cài Đặt
           </button>
           <button id="btnReset" type="button" class="px-4 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold rounded-xl border border-rose-300 transition shadow-sm cursor-pointer">
@@ -672,6 +672,25 @@
       }
 
       btnOpenSettings.addEventListener('click', openPasswordPrompt);
+
+      // MỞ CÀI ĐẶT BÍ MẬT: Bấm 5 lần liên tiếp vào góc trái ("🎪 Sân Khấu Lô Tô Trực Tiếp")
+      const secretSettingsTrigger = document.getElementById('secretSettingsTrigger');
+      let secretTapCount = 0;
+      let secretTapTimer = null;
+      if (secretSettingsTrigger) {
+        secretSettingsTrigger.addEventListener('click', () => {
+          secretTapCount++;
+          if (secretTapTimer) clearTimeout(secretTapTimer);
+          if (secretTapCount >= 5) {
+            secretTapCount = 0;
+            openPasswordPrompt();
+            return;
+          }
+          secretTapTimer = setTimeout(() => {
+            secretTapCount = 0;
+          }, 2000);
+        });
+      }
       btnClosePassword.addEventListener('click', closePasswordPrompt);
       btnCancelPassword.addEventListener('click', closePasswordPrompt);
       btnSubmitPassword.addEventListener('click', verifyPasswordAndOpenSettings);
@@ -1091,6 +1110,11 @@
       winnerOverlay.addEventListener('click', closeWinnerOverlay);
 
       window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'c') {
+          e.preventDefault();
+          openPasswordPrompt();
+          return;
+        }
         if (!passwordModal.classList.contains('hidden') || !settingsModal.classList.contains('hidden')) {
           if (e.code === 'Escape') {
             passwordModal.classList.add('hidden');
