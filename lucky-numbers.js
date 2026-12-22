@@ -12,6 +12,6 @@ window.LUCKY_CONFIG = {
 
   // 2. Dãy số nhận QUÀ ĐẶC BIỆT (15 phần quà mặc định)
   special: [
-    9, 16, 25, 05
+    9, 16, 38, 07,
   ]
 };
