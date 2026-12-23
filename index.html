@@ -935,6 +935,7 @@
           ? ['special', 'regular']
           : ['regular', 'special'];
 
+        // 1. Chạy theo đúng thứ tự & số lượng quà đã cài đặt
         for (const phase of order) {
           if (phase === 'regular' && regularDrawn < regularGiftCount && uncalledRegular.length > 0) {
             const idx = Math.floor(Math.random() * uncalledRegular.length);
@@ -945,7 +946,7 @@
               const idx = Math.floor(Math.random() * uncalledSpecial.length);
               return { num: uncalledSpecial[idx], phase: 'special' };
             }
-            // LUẬT MỚI: Hết số trong kho đặc biệt thì lấy tiếp từ kho số thường
+            // Hết kho đặc biệt trong lúc đang quay giải đặc biệt -> lấy tiếp kho số thường
             if (uncalledRegular.length > 0) {
               const idx = Math.floor(Math.random() * uncalledRegular.length);
               return { num: uncalledRegular[idx], phase: 'special' };
@@ -953,6 +954,13 @@
           }
         }
 
+        // 2. QUÀ PHÁT SINH SAU GIẢI ĐẶC BIỆT: Quay xong hết định mức -> ưu tiên lấy tiếp các số còn lại trong kho số thường
+        if (uncalledRegular.length > 0) {
+          const idx = Math.floor(Math.random() * uncalledRegular.length);
+          return { num: uncalledRegular[idx], phase: 'other' };
+        }
+
+        // 3. Nếu kho số thường cũng hết sạch thì mới quay ngẫu nhiên các số còn lại trên bàn cờ
         const idx = Math.floor(Math.random() * uncalledNumbers.length);
         return { num: uncalledNumbers[idx], phase: 'other' };
       }
