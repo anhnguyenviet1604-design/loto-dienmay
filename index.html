@@ -225,7 +225,7 @@
       <img src="karofi.png" alt="Karofi" class="w-full h-full object-contain scale-110" loading="lazy">
     </div>
     <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
-      <img src="btp.png" alt="Mutosi" class="w-full h-full object-contain scale-110" loading="lazy">
+      <img src="btp.png" alt="BTP" class="w-full h-full object-contain scale-110" loading="lazy">
     </div>
     <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
       <img src="sunhouse.png" alt="Sunhouse" class="w-full h-full object-contain scale-110" loading="lazy">
@@ -234,7 +234,7 @@
       <img src="lg.png" alt="LG" class="w-full h-full object-contain scale-110" loading="lazy">
     </div>
     <div class="w-full h-44 bg-white rounded-2xl p-1 flex items-center justify-center border-2 border-orange-200 shadow-md overflow-hidden shrink-0">
-      <img src="hangmutosi.png" alt="Mutosi" class="w-full h-full object-contain scale-110" loading="lazy">
+      <img src="hangmutosi.png" alt="Hãng Mutosi" class="w-full h-full object-contain scale-110" loading="lazy">
     </div>
   </aside>
 
@@ -940,9 +940,16 @@
             const idx = Math.floor(Math.random() * uncalledRegular.length);
             return { num: uncalledRegular[idx], phase: 'regular' };
           }
-          if (phase === 'special' && specialDrawn < specialGiftCount && uncalledSpecial.length > 0) {
-            const idx = Math.floor(Math.random() * uncalledSpecial.length);
-            return { num: uncalledSpecial[idx], phase: 'special' };
+          if (phase === 'special' && specialDrawn < specialGiftCount) {
+            if (uncalledSpecial.length > 0) {
+              const idx = Math.floor(Math.random() * uncalledSpecial.length);
+              return { num: uncalledSpecial[idx], phase: 'special' };
+            }
+            // LUẬT MỚI: Hết số trong kho đặc biệt thì lấy tiếp từ kho số thường
+            if (uncalledRegular.length > 0) {
+              const idx = Math.floor(Math.random() * uncalledRegular.length);
+              return { num: uncalledRegular[idx], phase: 'special' };
+            }
           }
         }
 
